@@ -1,0 +1,567 @@
+﻿<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicinski Sustav</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar navbar-dark px-4 py-3 mb-4">
+        <span class="navbar-brand">&#9764; Medicinski Sustav</span>
+        <a href="/swagger" class="btn btn-outline-light btn-sm">Swagger API</a>
+    </nav>
+
+    <div class="container-fluid px-4">
+        <ul class="nav nav-tabs mb-4" id="mainTabs">
+            <li class="nav-item"><a class="nav-link active" data-tab="patients" onclick="switchTab('patients')">Pacijenti</a></li>
+            <li class="nav-item"><a class="nav-link" data-tab="doctors" onclick="switchTab('doctors')">Liječnici</a></li>
+            <li class="nav-item"><a class="nav-link" data-tab="diseases" onclick="switchTab('diseases')">Bolesti</a></li>
+            <li class="nav-item"><a class="nav-link" data-tab="examinations" onclick="switchTab('examinations')">Pregledi</a></li>
+            <li class="nav-item"><a class="nav-link" data-tab="medications" onclick="switchTab('medications')">Lijekovi</a></li>
+            <li class="nav-item"><a class="nav-link" data-tab="patientdiseases" onclick="switchTab('patientdiseases')">Povijest bolesti</a></li>
+        </ul>
+
+        <!-- PACIJENTI -->
+        <div id="tab-patients" class="tab-content">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center p-3">
+                    <span>Pacijenti</span>
+                    <button class="btn btn-primary btn-sm" onclick="showPatientModal()">+ Novi pacijent</button>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Ime</th><th>Prezime</th><th>OIB</th><th>Datum rođenja</th><th>Spol</th><th>Akcije</th></tr></thead>
+                        <tbody id="patients-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIJECNICI -->
+        <div id="tab-doctors" class="tab-content" style="display:none">
+            <div class="card">
+                <div class="card-header bg-white p-3">Liječnici (samo pregled)</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Ime</th><th>Prezime</th><th>Specijalizacija</th></tr></thead>
+                        <tbody id="doctors-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOLESTI -->
+        <div id="tab-diseases" class="tab-content" style="display:none">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center p-3">
+                    <span>Bolesti</span>
+                    <button class="btn btn-primary btn-sm" onclick="showDiseaseModal()">+ Nova bolest</button>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Naziv</th><th>Opis</th><th>Akcije</th></tr></thead>
+                        <tbody id="diseases-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREGLEDI -->
+        <div id="tab-examinations" class="tab-content" style="display:none">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center p-3">
+                    <span>Specijalistički pregledi</span>
+                    <button class="btn btn-primary btn-sm" onclick="showExaminationModal()">+ Novi pregled</button>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Pacijent</th><th>Tip</th><th>Termin</th><th>Liječnik</th><th>Napomena</th><th>Akcije</th></tr></thead>
+                        <tbody id="examinations-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIJEKOVI -->
+        <div id="tab-medications" class="tab-content" style="display:none">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center p-3">
+                    <span>Lijekovi</span>
+                    <button class="btn btn-primary btn-sm" onclick="showMedicationModal()">+ Novi lijek</button>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Naziv</th><th>Doza</th><th>Učestalost</th><th>Pacijent</th><th>Bolest</th><th>Akcije</th></tr></thead>
+                        <tbody id="medications-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POVIJEST BOLESTI -->
+    <div id="tab-patientdiseases" class="tab-content" style="display:none">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center p-3">
+                <span>Povijest bolesti pacijenata</span>
+                <button class="btn btn-primary btn-sm" onclick="showPatientDiseaseModal()">+ Dodaj bolest pacijentu</button>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Pacijent</th><th>Bolest</th><th>Od</th><th>Do</th><th>Akcije</th></tr></thead>
+                    <tbody id="patientdiseases-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALI -->
+    <!-- Pacijent Modal -->
+    <div class="modal fade" id="patientModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="patientModalTitle">Novi pacijent</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="patientId">
+                    <div class="mb-3"><label class="form-label">Ime</label><input type="text" class="form-control" id="patientFirstName"></div>
+                    <div class="mb-3"><label class="form-label">Prezime</label><input type="text" class="form-control" id="patientLastName"></div>
+                    <div class="mb-3"><label class="form-label">OIB</label><input type="text" class="form-control" id="patientOIB" maxlength="11"></div>
+                    <div class="mb-3"><label class="form-label">Datum rođenja</label><input type="date" class="form-control" id="patientDOB"></div>
+                    <div class="mb-3"><label class="form-label">Spol</label><select class="form-select" id="patientGender"><option value="Muški">Muški</option><option value="Ženski">Ženski</option></select></div>
+                    <div class="mb-3"><label class="form-label">Adresa boravišta</label><input type="text" class="form-control" id="patientResidence"></div>
+                    <div class="mb-3"><label class="form-label">Adresa prebivališta</label><input type="text" class="form-control" id="patientDomicile"></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Odustani</button><button class="btn btn-primary" onclick="savePatient()">Spremi</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bolest Modal -->
+    <div class="modal fade" id="diseaseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="diseaseModalTitle">Nova bolest</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="diseaseId">
+                    <div class="mb-3"><label class="form-label">Naziv</label><input type="text" class="form-control" id="diseaseName"></div>
+                    <div class="mb-3"><label class="form-label">Opis</label><textarea class="form-control" id="diseaseDescription" rows="3"></textarea></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Odustani</button><button class="btn btn-primary" onclick="saveDisease()">Spremi</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pregled Modal -->
+    <div class="modal fade" id="examinationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="examinationModalTitle">Novi pregled</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="examinationId">
+                    <div class="mb-3"><label class="form-label">Pacijent</label><select class="form-select" id="examinationPatient"></select></div>
+                    <div class="mb-3">
+                        <label class="form-label">Tip pregleda</label><select class="form-select" id="examinationType">
+                            <option>CT</option>
+                            <option>MR</option>
+                            <option>ULTRA</option>
+                            <option>EKG</option>
+                            <option>ECHO</option>
+                            <option>OKO</option>
+                            <option>DERM</option>
+                            <option>DENTA</option>
+                            <option>MAMMO</option>
+                            <option>EEG</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Termin</label><input type="datetime-local" class="form-control" id="examinationDate"></div>
+                    <div class="mb-3"><label class="form-label">Liječnik specijalist</label><select class="form-select" id="examinationDoctor"></select></div>
+                    <div class="mb-3"><label class="form-label">Napomena</label><textarea class="form-control" id="examinationNotes" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Odustani</button><button class="btn btn-primary" onclick="saveExamination()">Spremi</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lijek Modal -->
+    <div class="modal fade" id="medicationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="medicationModalTitle">Novi lijek</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="medicationId">
+                    <div class="mb-3"><label class="form-label">Naziv lijeka</label><input type="text" class="form-control" id="medicationName"></div>
+                    <div class="mb-3"><label class="form-label">Doza</label><input type="text" class="form-control" id="medicationDosage" placeholder="npr. 500"></div>
+                    <div class="mb-3"><label class="form-label">Jedinica doze</label><input type="text" class="form-control" id="medicationDosageUnit" placeholder="npr. mg, tablete"></div>
+                    <div class="mb-3"><label class="form-label">Učestalost</label><input type="text" class="form-control" id="medicationFrequency" placeholder="npr. 3 puta dnevno"></div>
+                    <div class="mb-3"><label class="form-label">Pacijent</label><select class="form-select" id="medicationPatient"></select></div>
+                    <div class="mb-3"><label class="form-label">Za bolest</label><select class="form-select" id="medicationDisease"></select></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Odustani</button><button class="btn btn-primary" onclick="saveMedication()">Spremi</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PatientDisease Modal-->
+    <div class="modal fade" id="patientDiseaseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Dodaj bolest pacijentu</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="patientDiseaseId">
+                    <div class="mb-3"><label class="form-label">Pacijent</label><select class="form-select" id="pdPatient"></select></div>
+                    <div class="mb-3"><label class="form-label">Bolest</label><select class="form-select" id="pdDisease"></select></div>
+                    <div class="mb-3"><label class="form-label">Datum početka</label><input type="date" class="form-control" id="pdStartDate"></div>
+                    <div class="mb-3"><label class="form-label">Datum završetka (opcionalno)</label><input type="date" class="form-control" id="pdEndDate"></div>
+                </div>
+                <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Odustani</button><button class="btn btn-primary" onclick="savePatientDisease()">Spremi</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API = '';
+
+        // Mijenjanje tabova na klik
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('tab-' + tab).style.display = 'block';
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+            loadData(tab);
+        }
+
+        // Ucitavanje podataka
+        async function loadData(tab) {
+            try {
+                if (tab === 'patients') await loadPatients();
+                if (tab === 'doctors') await loadDoctors();
+                if (tab === 'diseases') await loadDiseases();
+                if (tab === 'examinations') await loadExaminations();
+                if (tab === 'medications') await loadMedications();
+                if (tab === 'patientdiseases') await loadPatientDiseases_tab();
+            } catch (e) { console.error(e); }
+        }
+
+        //PATIENTS
+        async function loadPatients() {
+            const res = await fetch(API + '/api/Patients');
+            const data = await res.json();
+            const tbody = document.getElementById('patients-table');
+            if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nema pacijenata</td></tr>'; return; }
+            tbody.innerHTML = data.map(p => `<tr>
+                <td>${p.firstName}</td><td>${p.lastName}</td><td><code>${p.oib}</code></td>
+                <td>${new Date(p.dateOfBirth).toLocaleDateString('hr')}</td><td>${p.gender}</td>
+                <td><button class="btn btn-sm btn-outline-primary me-1" onclick="editPatient(${p.id})">Uredi</button><button class="btn btn-sm btn-outline-danger" onclick="deletePatient(${p.id})">Obriši</button></td>
+            </tr>`).join('');
+        }
+
+        function showPatientModal(p = null) {
+            document.getElementById('patientModalTitle').textContent = p ? 'Uredi pacijenta' : 'Novi pacijent';
+            document.getElementById('patientId').value = p ? p.id : '';
+            document.getElementById('patientFirstName').value = p ? p.firstName : '';
+            document.getElementById('patientLastName').value = p ? p.lastName : '';
+            document.getElementById('patientOIB').value = p ? p.oib : '';
+            document.getElementById('patientDOB').value = p ? p.dateOfBirth.split('T')[0] : '';
+            document.getElementById('patientGender').value = p ? p.gender : 'Muški';
+            document.getElementById('patientResidence').value = p ? p.residenceAddress : '';
+            document.getElementById('patientDomicile').value = p ? p.domicileAddress : '';
+            new bootstrap.Modal(document.getElementById('patientModal')).show();
+        }
+
+        async function editPatient(id) {
+            const res = await fetch(API + '/api/Patients/' + id);
+            const p = await res.json();
+            showPatientModal(p);
+        }
+
+        async function savePatient() {
+            const id = document.getElementById('patientId').value;
+            const body = {
+                firstName: document.getElementById('patientFirstName').value,
+                lastName: document.getElementById('patientLastName').value,
+                oib: document.getElementById('patientOIB').value,
+                dateOfBirth: document.getElementById('patientDOB').value,
+                gender: document.getElementById('patientGender').value,
+                residenceAddress: document.getElementById('patientResidence').value,
+                domicileAddress: document.getElementById('patientDomicile').value
+            };
+            const url = id ? API + '/api/Patients/' + id : API + '/api/Patients';
+            const method = id ? 'PUT' : 'POST';
+            await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            bootstrap.Modal.getInstance(document.getElementById('patientModal')).hide();
+            loadPatients();
+        }
+
+        async function deletePatient(id) {
+            if (!confirm('Obrisati pacijenta?')) return;
+            await fetch(API + '/api/Patients/' + id, { method: 'DELETE' });
+            loadPatients();
+        }
+
+        //DOCTORS
+        async function loadDoctors() {
+            const res = await fetch(API + '/api/Doctors');
+            const data = await res.json();
+            document.getElementById('doctors-table').innerHTML = data.map(d => `<tr>
+                <td>${d.firstName}</td><td>${d.lastName}</td><td><span class="badge-spec">${d.specialization}</span></td>
+            </tr>`).join('');
+        }
+
+        //DISEASES
+        async function loadDiseases() {
+            const res = await fetch(API + '/api/Diseases');
+            const data = await res.json();
+            const tbody = document.getElementById('diseases-table');
+            if (!data.length) { tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Nema bolesti</td></tr>'; return; }
+            tbody.innerHTML = data.map(d => `<tr>
+                <td>${d.name}</td><td>${d.description || '-'}</td>
+                <td><button class="btn btn-sm btn-outline-primary me-1" onclick="editDisease(${d.id})">Uredi</button><button class="btn btn-sm btn-outline-danger" onclick="deleteDisease(${d.id})">Obriši</button></td>
+            </tr>`).join('');
+        }
+
+        function showDiseaseModal(d = null) {
+            document.getElementById('diseaseModalTitle').textContent = d ? 'Uredi bolest' : 'Nova bolest';
+            document.getElementById('diseaseId').value = d ? d.id : '';
+            document.getElementById('diseaseName').value = d ? d.name : '';
+            document.getElementById('diseaseDescription').value = d ? d.description : '';
+            new bootstrap.Modal(document.getElementById('diseaseModal')).show();
+        }
+
+        async function editDisease(id) {
+            const res = await fetch(API + '/api/Diseases/' + id);
+            const d = await res.json();
+            showDiseaseModal(d);
+        }
+
+        async function saveDisease() {
+            const id = document.getElementById('diseaseId').value;
+            const body = { name: document.getElementById('diseaseName').value, description: document.getElementById('diseaseDescription').value };
+            const url = id ? API + '/api/Diseases/' + id : API + '/api/Diseases';
+            await fetch(url, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            bootstrap.Modal.getInstance(document.getElementById('diseaseModal')).hide();
+            loadDiseases();
+        }
+
+        async function deleteDisease(id) {
+            if (!confirm('Obrisati bolest?')) return;
+            await fetch(API + '/api/Diseases/' + id, { method: 'DELETE' });
+            loadDiseases();
+        }
+
+        //EXAMINATIONS
+        async function loadExaminations() {
+            const res = await fetch(API + '/api/Examinations');
+            const data = await res.json();
+            const tbody = document.getElementById('examinations-table');
+            if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nema pregleda</td></tr>'; return; }
+            tbody.innerHTML = data.map(e => `<tr>
+                <td>${e.patient ? e.patient.firstName + ' ' + e.patient.lastName : 'N/A'}</td>
+                <td><span class="badge-type">${e.type}</span></td>
+                <td>${new Date(e.scheduledAt).toLocaleString('hr')}</td>
+                <td>${e.doctor ? 'Dr. ' + e.doctor.lastName + ' (' + e.doctor.specialization + ')' : 'N/A'}</td>
+                <td>${e.notes || '-'}</td>
+                <td><button class="btn btn-sm btn-outline-primary me-1" onclick="editExamination(${e.id})">Uredi</button><button class="btn btn-sm btn-outline-danger" onclick="deleteExamination(${e.id})">Obriši</button></td>
+            </tr>`).join('');
+        }
+
+        async function showExaminationModal(e = null) {
+            document.getElementById('examinationModalTitle').textContent = e ? 'Uredi pregled' : 'Novi pregled';
+            document.getElementById('examinationId').value = e ? e.id : '';
+            // Load dropdowns
+            const patients = await (await fetch(API + '/api/Patients')).json();
+            const doctors = await (await fetch(API + '/api/Doctors')).json();
+            document.getElementById('examinationPatient').innerHTML = patients.map(p => `<option value="${p.id}" ${e && e.patientId === p.id ? 'selected' : ''}>${p.firstName} ${p.lastName}</option>`).join('');
+            document.getElementById('examinationDoctor').innerHTML = doctors.map(d => `<option value="${d.id}" ${e && e.doctorId === d.id ? 'selected' : ''}>${d.firstName} ${d.lastName} - ${d.specialization}</option>`).join('');
+            if (e) {
+                document.getElementById('examinationType').value = e.type;
+                document.getElementById('examinationDate').value = e.scheduledAt.slice(0, 16);
+                document.getElementById('examinationNotes').value = e.notes || '';
+            } else {
+                document.getElementById('examinationType').value = 'CT';
+                document.getElementById('examinationDate').value = '';
+                document.getElementById('examinationNotes').value = '';
+            }
+            new bootstrap.Modal(document.getElementById('examinationModal')).show();
+        }
+
+        async function editExamination(id) {
+            const res = await fetch(API + '/api/Examinations/' + id);
+            const e = await res.json();
+            showExaminationModal(e);
+        }
+
+        async function saveExamination() {
+            const id = document.getElementById('examinationId').value;
+            const dateValue = document.getElementById('examinationDate').value;
+
+            if (!dateValue) {
+                alert('Molimo odaberite termin pregleda.');
+                return;
+            }
+
+            const body = {
+                type: document.getElementById('examinationType').value,
+                scheduledAt: dateValue + ":00",
+                notes: document.getElementById('examinationNotes').value || "",
+                patientId: parseInt(document.getElementById('examinationPatient').value),
+                doctorId: parseInt(document.getElementById('examinationDoctor').value)
+            };
+            const url = id ? API + '/api/Examinations/' + id : API + '/api/Examinations';
+            const res = await fetch(url, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) {
+                const err = await res.text();
+                alert('Greška: ' + err);
+                return;
+            }
+            bootstrap.Modal.getInstance(document.getElementById('examinationModal')).hide();
+            loadExaminations();
+        }
+
+        async function deleteExamination(id) {
+            if (!confirm('Obrisati pregled?')) return;
+            await fetch(API + '/api/Examinations/' + id, { method: 'DELETE' });
+            loadExaminations();
+        }
+
+        //MEDICATIONS
+        async function loadMedications() {
+            const res = await fetch(API + '/api/Medications');
+            const data = await res.json();
+            const tbody = document.getElementById('medications-table');
+            if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nema lijekova</td></tr>'; return; }
+            tbody.innerHTML = data.map(m => `<tr>
+                <td>${m.name}</td>
+                <td>${m.dosage} ${m.dosageUnit}</td>
+                <td>${m.frequency}</td>
+                <td>${m.patient ? m.patient.firstName + ' ' + m.patient.lastName : 'N/A'}</td>
+                <td>${m.patientDisease && m.patientDisease.disease ? m.patientDisease.disease.name : 'N/A'}</td>
+                <td><button class="btn btn-sm btn-outline-primary me-1" onclick="editMedication(${m.id})">Uredi</button><button class="btn btn-sm btn-outline-danger" onclick="deleteMedication(${m.id})">Obriši</button></td>
+            </tr>`).join('');
+        }
+
+        async function showMedicationModal(m = null) {
+            document.getElementById('medicationModalTitle').textContent = m ? 'Uredi lijek' : 'Novi lijek';
+            document.getElementById('medicationId').value = m ? m.id : '';
+            const patients = await (await fetch(API + '/api/Patients')).json();
+            document.getElementById('medicationPatient').innerHTML = patients.map(p => `<option value="${p.id}" ${m && m.patientId === p.id ? 'selected' : ''}>${p.firstName} ${p.lastName}</option>`).join('');
+
+            // Ucitaj bolesti za odabranog pacijenta
+            const selectedPatientId = m ? m.patientId : (patients.length ? patients[0].id : null);
+            await loadPatientDiseases(selectedPatientId, m ? m.patientDiseaseId : null);
+
+            // Kad se promijeni pacijent, ucitaj njegove bolesti
+            document.getElementById('medicationPatient').onchange = async function () {
+                await loadPatientDiseases(parseInt(this.value), null);
+            };
+
+            if (m) {
+                document.getElementById('medicationName').value = m.name;
+                document.getElementById('medicationDosage').value = m.dosage;
+                document.getElementById('medicationDosageUnit').value = m.dosageUnit;
+                document.getElementById('medicationFrequency').value = m.frequency;
+            } else {
+                document.getElementById('medicationName').value = '';
+                document.getElementById('medicationDosage').value = '';
+                document.getElementById('medicationDosageUnit').value = '';
+                document.getElementById('medicationFrequency').value = '';
+            }
+            new bootstrap.Modal(document.getElementById('medicationModal')).show();
+        }
+
+        async function loadPatientDiseases(patientId, selectedId) {
+            if (!patientId) {
+                document.getElementById('medicationDisease').innerHTML = '<option>Nema bolesti</option>';
+                return;
+            }
+            const res = await fetch(API + '/api/PatientDiseases/patient/' + patientId);
+            const diseases = await res.json();
+            if (!diseases.length) {
+                document.getElementById('medicationDisease').innerHTML = '<option disabled>Pacijent nema dodijeljenih bolesti</option>';
+            } else {
+                document.getElementById('medicationDisease').innerHTML = diseases.map(pd =>
+                    `<option value="${pd.id}" ${selectedId === pd.id ? 'selected' : ''}>${pd.disease ? pd.disease.name : 'Bolest #' + pd.diseaseId}</option>`
+                ).join('');
+            }
+        }
+
+        async function editMedication(id) {
+            const res = await fetch(API + '/api/Medications/' + id);
+            const m = await res.json();
+            showMedicationModal(m);
+        }
+
+        async function saveMedication() {
+            const id = document.getElementById('medicationId').value;
+            const body = {
+                name: document.getElementById('medicationName').value,
+                dosage: document.getElementById('medicationDosage').value,
+                dosageUnit: document.getElementById('medicationDosageUnit').value,
+                frequency: document.getElementById('medicationFrequency').value,
+                patientId: parseInt(document.getElementById('medicationPatient').value),
+                patientDiseaseId: parseInt(document.getElementById('medicationDisease').value)
+            };
+            const url = id ? API + '/api/Medications/' + id : API + '/api/Medications';
+            await fetch(url, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            bootstrap.Modal.getInstance(document.getElementById('medicationModal')).hide();
+            loadMedications();
+        }
+
+        async function deleteMedication(id) {
+            if (!confirm('Obrisati lijek?')) return;
+            await fetch(API + '/api/Medications/' + id, { method: 'DELETE' });
+            loadMedications();
+        }
+
+        //PATIENT DISEASES
+        async function loadPatientDiseases_tab() {
+            const res = await fetch(API + '/api/PatientDiseases');
+            const data = await res.json();
+            const tbody = document.getElementById('patientdiseases-table');
+            if (!data.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nema zapisa</td></tr>'; return; }
+            tbody.innerHTML = data.map(pd => `<tr>
+        <td>${pd.patient ? pd.patient.firstName + ' ' + pd.patient.lastName : 'N/A'}</td>
+        <td>${pd.disease ? pd.disease.name : 'N/A'}</td>
+        <td>${new Date(pd.startDate).toLocaleDateString('hr')}</td>
+        <td>${pd.endDate ? new Date(pd.endDate).toLocaleDateString('hr') : 'Još traje'}</td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="deletePatientDisease(${pd.id})">Obriši</button></td>
+        </tr>`).join('');
+        }
+
+        async function showPatientDiseaseModal() {
+            document.getElementById('patientDiseaseId').value = '';
+            const patients = await (await fetch(API + '/api/Patients')).json();
+            const diseases = await (await fetch(API + '/api/Diseases')).json();
+            document.getElementById('pdPatient').innerHTML = patients.map(p => `<option value="${p.id}">${p.firstName} ${p.lastName}</option>`).join('');
+            document.getElementById('pdDisease').innerHTML = diseases.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+            document.getElementById('pdStartDate').value = '';
+            document.getElementById('pdEndDate').value = '';
+            new bootstrap.Modal(document.getElementById('patientDiseaseModal')).show();
+        }
+
+        async function savePatientDisease() {
+            const body = {
+                patientId: parseInt(document.getElementById('pdPatient').value),
+                diseaseId: parseInt(document.getElementById('pdDisease').value),
+                startDate: document.getElementById('pdStartDate').value,
+                endDate: document.getElementById('pdEndDate').value || null
+            };
+            const res = await fetch(API + '/api/PatientDiseases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) { alert('Greška pri spremanju.'); return; }
+            bootstrap.Modal.getInstance(document.getElementById('patientDiseaseModal')).hide();
+            loadPatientDiseases_tab();
+        }
+
+        async function deletePatientDisease(id) {
+            if (!confirm('Obrisati zapis?')) return;
+            await fetch(API + '/api/PatientDiseases/' + id, { method: 'DELETE' });
+            loadPatientDiseases_tab();
+        }
+
+        loadPatients();
+    </script>
+</body>
+</html>

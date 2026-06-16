@@ -1,0 +1,90 @@
+﻿body {
+    background: #f0f2f5;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.navbar {
+    background: linear-gradient(135deg, #1a5276, #2e86c1);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: #2e86c1;
+    border: none;
+}
+
+    .btn-primary:hover {
+        background: #1a5276;
+    }
+
+.btn-danger {
+    border: none;
+}
+
+.table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.table td {
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+.nav-tabs .nav-link {
+    color: #555;
+    font-weight: 500;
+}
+
+    .nav-tabs .nav-link.active {
+        color: #2e86c1;
+        font-weight: 600;
+        border-color: #2e86c1 #2e86c1 #fff;
+    }
+
+.badge-spec {
+    background: #d4efdf;
+    color: #1e8449;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+.badge-type {
+    background: #d6eaf8;
+    color: #1a5276;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+.empty-state {
+    color: #aaa;
+    padding: 40px;
+    text-align: center;
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #1a5276, #2e86c1);
+    color: white;
+}
+
+    .modal-header .btn-close {
+        filter: invert(1);
+    }
